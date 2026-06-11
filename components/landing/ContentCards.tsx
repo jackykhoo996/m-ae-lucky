@@ -1,14 +1,19 @@
+'use client'
+
+import { useLang } from '@/components/LangContext'
+
 export function ContentCards() {
+  const { t } = useLang()
   const cards = [
-    { icon: '📺', title: 'Watch Live',  desc: '64 matches in 4K HD streaming',   gradient: 'rgba(255,215,0,0.2), rgba(255,215,0,0.05)' },
-    { icon: '🎬', title: 'Highlights',  desc: 'Instant replays & best goals',     gradient: 'rgba(5,208,138,0.2), rgba(5,208,138,0.05)' },
-    { icon: '📊', title: 'Statistics',  desc: 'Live stats & in-depth analysis',    gradient: 'rgba(232,51,74,0.2), rgba(232,51,74,0.05)' },
+    { icon: '📺', title: t.watch_live,   desc: t.watch_desc,      gradient: 'rgba(255,215,0,0.2), rgba(255,215,0,0.05)' },
+    { icon: '🎬', title: t.highlights,   desc: t.highlights_desc,  gradient: 'rgba(5,208,138,0.2), rgba(5,208,138,0.05)' },
+    { icon: '📊', title: t.statistics,   desc: t.stats_desc,       gradient: 'rgba(232,51,74,0.2), rgba(232,51,74,0.05)' },
   ]
 
   return (
     <section className="bg-navy py-10 px-4">
       <h2 className="text-white font-semibold text-lg mb-5 text-center">
-        Everything in <span style={{color:'#FFD700'}}>ShemarooMe Pro</span>
+        <span style={{color:'#FFD700'}}>{t.content_title}</span>
       </h2>
       <div className="grid grid-cols-3 gap-3">
         {cards.map(c => (

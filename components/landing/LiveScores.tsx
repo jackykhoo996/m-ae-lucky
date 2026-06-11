@@ -1,14 +1,18 @@
+'use client'
+
 import { MATCHES } from '@/lib/fixtures'
+import { useLang } from '@/components/LangContext'
 
 export function LiveScores() {
+  const { t } = useLang()
   return (
     <section style={{background:'#0C1628'}} className="py-8">
       <div className="px-4 mb-4 flex items-center justify-between">
         <h2 className="text-white font-semibold text-lg flex items-center gap-2">
-          Live Scores
+          {t.live_scores}
           <span className="inline-block w-2 h-2 rounded-full animate-pulse" style={{background:'#05D08A'}} />
         </h2>
-        <span className="text-gray-500 text-xs">FIFA World Cup 2026™</span>
+        <span className="text-gray-500 text-xs">{t.badge}</span>
       </div>
 
       <div className="flex gap-3 overflow-x-auto px-4 pb-2">
@@ -22,13 +26,13 @@ export function LiveScores() {
               boxShadow: match.status === 'LIVE' ? '0 0 12px rgba(255,215,0,0.15)' : 'none',
             }}
           >
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-2" dir="ltr">
               <span className="text-xs font-bold" style={{color: match.status === 'LIVE' ? '#05D08A' : '#6b7280'}}>
-                {match.status === 'LIVE' ? `🔴 ${match.minute}'` : match.status === 'FT' ? 'FT' : match.time}
+                {match.status === 'LIVE' ? `🔴 ${match.minute}'` : match.status === 'FT' ? t.ft : match.time}
               </span>
               <span className="text-gray-600 text-xs">{match.group}</span>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1" dir="ltr">
               <div className="flex items-center justify-between">
                 <span className="text-white text-sm">{match.homeFlag} {match.homeTeam}</span>
                 <span className="text-white font-bold text-sm">{match.homeScore ?? '-'}</span>
