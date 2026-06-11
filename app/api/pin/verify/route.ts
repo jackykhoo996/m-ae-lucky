@@ -27,6 +27,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, message: 'Transaction not found' }, { status: 404 })
   }
 
+  if (row.status === 'subscribed') {
+    return NextResponse.json({ success: true })
+  }
+
   let cpRes
   try {
     cpRes = await verifyPIN(txid, pin)

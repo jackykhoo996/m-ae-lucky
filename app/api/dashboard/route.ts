@@ -4,6 +4,14 @@ import { createServerSupabaseClient } from '@/lib/supabase'
 import type { DashboardStats } from '@/types'
 
 export async function GET(req: NextRequest) {
+  const secret = process.env.DASHBOARD_SECRET
+  if (secret) {
+    const auth = req.headers.get('authorization')
+    if (auth !== `Bearer ${secret}`) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+  }
+
   const params  = req.nextUrl.searchParams
   const page    = Math.max(1, parseInt(params.get('page')  ?? '1'))
   const limit   = Math.min(100, Math.max(1, parseInt(params.get('limit') ?? '25')))

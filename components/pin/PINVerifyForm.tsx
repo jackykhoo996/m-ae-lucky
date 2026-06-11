@@ -4,10 +4,14 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { CountdownTimer } from './CountdownTimer'
 
-interface Props { txid: string }
+interface Props {
+  txid: string
+  msisdn: string | null
+}
 
-export function PINVerifyForm({ txid }: Props) {
+export function PINVerifyForm({ txid, msisdn }: Props) {
   const router = useRouter()
+  const [currentTxid, setCurrentTxid] = useState(txid)
   const [digits, setDigits] = useState(['', '', '', ''])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -18,6 +22,27 @@ export function PINVerifyForm({ txid }: Props) {
   const ref2 = useRef<HTMLInputElement>(null)
   const ref3 = useRef<HTMLInputElement>(null)
   const inputRefs = [ref0, ref1, ref2, ref3]
+
+  async function handleResend() {
+    if (!msisdn) return
+    setExpired(false)
+    setDigits(['', '', '', ''])
+    try {
+      const res = await fetch('/api/pin/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ msisdn }),
+      })
+      const data = await res.json()
+      if (data.success) {
+        setCurrentTxid(data.txid)
+      } else {
+        setError(data.message || 'Could not resend PIN.')
+      }
+    } catch {
+      setError('Network error. Could not resend PIN.')
+    }
+  }
 
   function handleDigit(index: number, value: string) {
     if (!/^\d?$/.test(value)) return
@@ -40,7 +65,7 @@ export function PINVerifyForm({ txid }: Props) {
       const res = await fetch('/api/pin/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ txid, pin }),
+        body: JSON.stringify({ txid: currentTxid, pin }),
       })
       const data = await res.json()
       if (data.success && !data.processing) {
@@ -57,7 +82,7 @@ export function PINVerifyForm({ txid }: Props) {
     } finally {
       setLoading(false)
     }
-  }, [txid, router])
+  }, [currentTxid, router])
 
   useEffect(() => {
     if (digits.every(d => d !== '')) {
@@ -71,7 +96,7 @@ export function PINVerifyForm({ txid }: Props) {
     const interval = setInterval(async () => {
       attempts++
       try {
-        const res = await fetch(`/api/pin/status?txid=${txid}`)
+        const res = await fetch(`/api/pin/status?txid=${currentTxid}`)
         const data = await res.json()
         if (data.status === 'subscribed') {
           clearInterval(interval)
@@ -84,7 +109,7 @@ export function PINVerifyForm({ txid }: Props) {
       } catch { /* continue polling */ }
     }, 3000)
     return () => clearInterval(interval)
-  }, [processing, txid, router])
+  }, [processing, currentTxid, router])
 
   if (processing) {
     return (
@@ -133,9 +158,10 @@ export function PINVerifyForm({ txid }: Props) {
           </p>
         ) : (
           <button
-            onClick={() => { setExpired(false); setDigits(['', '', '', '']); ref0.current?.focus() }}
+            onClick={handleResend}
             className="underline"
             style={{color:'#FFD700'}}
+            disabled={!msisdn}
           >
             Resend PIN
           </button>

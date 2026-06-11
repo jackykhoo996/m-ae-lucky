@@ -12,27 +12,26 @@ export function buildPostbackURL(clickid: string): string {
 export async function firePostback(txid: string, clickid: string): Promise<void> {
   const supabase = createServerSupabaseClient()
 
+  // Atomic check-and-claim: only proceeds if postback_fired was false
   const { data } = await supabase
     .from('transactions')
-    .select('postback_fired')
+    .update({
+      postback_fired: true,
+      postback_fired_at: new Date().toISOString(),
+    })
     .eq('txid', txid)
+    .eq('postback_fired', false)
+    .select('id')
     .single()
 
-  if (!data || data.postback_fired) return
+  if (!data) return // already fired by another concurrent path
 
   const url = buildPostbackURL(clickid)
-
   try {
     await fetch(url, { cache: 'no-store' })
-    await supabase
-      .from('transactions')
-      .update({
-        postback_fired: true,
-        postback_fired_at: new Date().toISOString(),
-      })
-      .eq('txid', txid)
     console.log(`[voluum] postback fired for txid=${txid}`)
   } catch (err) {
     console.error('[voluum] postback failed:', err)
+    // Note: DB already marked as fired. Log for manual retry if needed.
   }
 }

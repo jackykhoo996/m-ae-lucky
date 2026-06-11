@@ -39,7 +39,7 @@ export function HeroSection({ msisdn, clickid }: Props) {
       })
       const data = await res.json()
       if (data.success) {
-        router.push(`/verify?txid=${data.txid}`)
+        router.push(`/verify?txid=${data.txid}&msisdn=${encodeURIComponent(normalized)}`)
       } else {
         setError(data.message || 'Failed to send PIN. Please try again.')
       }

@@ -41,7 +41,10 @@ export default function DashboardPage() {
       const to     = new Date().toISOString()
       const params = new URLSearchParams({ page: String(page), limit: '25', from, to })
       if (search) params.set('search', search)
-      const res  = await fetch(`/api/dashboard?${params}`)
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      const secret = process.env.NEXT_PUBLIC_DASHBOARD_SECRET
+      if (secret) headers['Authorization'] = `Bearer ${secret}`
+      const res  = await fetch(`/api/dashboard?${params}`, { headers })
       const json = await res.json()
       setData(json)
     } finally {

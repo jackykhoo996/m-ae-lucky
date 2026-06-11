@@ -16,6 +16,7 @@ export async function requestPIN(
   if (clickid) url.searchParams.set('cid', clickid)
 
   const res = await fetch(url.toString(), { cache: 'no-store' })
+  if (!res.ok) throw new Error(`CP API HTTP ${res.status}`)
   return res.json()
 }
 
@@ -32,6 +33,7 @@ export async function verifyPIN(
   url.searchParams.set('token', TOKEN)
 
   const res = await fetch(url.toString(), { cache: 'no-store' })
+  if (!res.ok) throw new Error(`CP API HTTP ${res.status}`)
   return res.json()
 }
 
@@ -44,5 +46,6 @@ export async function checkStatus(txid: string): Promise<CPVerifyResponse> {
   url.searchParams.set('token', TOKEN)
 
   const res = await fetch(url.toString(), { cache: 'no-store' })
+  if (!res.ok) throw new Error(`CP API HTTP ${res.status}`)
   return res.json()
 }

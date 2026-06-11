@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 interface Props {
   seconds: number
@@ -9,9 +9,16 @@ interface Props {
 
 export function CountdownTimer({ seconds, onExpire }: Props) {
   const [remaining, setRemaining] = useState(seconds)
+  const firedRef = useRef(false)
 
   useEffect(() => {
-    if (remaining <= 0) { onExpire(); return }
+    if (remaining <= 0) {
+      if (!firedRef.current) {
+        firedRef.current = true
+        onExpire()
+      }
+      return
+    }
     const t = setTimeout(() => setRemaining(r => r - 1), 1000)
     return () => clearTimeout(t)
   }, [remaining, onExpire])

@@ -9,6 +9,10 @@ export async function POST(req: NextRequest) {
   const { clickid, userAgent } = body
   let { msisdn } = body
 
+  if (clickid !== undefined && (typeof clickid !== 'string' || clickid.length > 256)) {
+    return NextResponse.json({ success: false, message: 'Invalid clickid' }, { status: 400 })
+  }
+
   if (!msisdn) {
     msisdn = extractMSISDNFromHeaders(req.headers) ?? ''
   }
